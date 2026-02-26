@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <meta name="theme-color" content="#0e1116"/>
+  <!-- The title now reflects the consulting brand and purpose -->
+  <title>KWC Medtech – EMR Readiness Training</title>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <!-- Logo for KWC Medtech; scales nicely across devices -->
+      <img src="kwc_logo_192.png" alt="KWC Medtech logo" class="logo">
+      <!-- Display the consulting agency name prominently -->
+      <div class="brandTitle">KWC Medtech</div>
+      <!-- The current scenario title will be injected into this element via JS -->
+      <div class="brandSub" id="scenarioTitle"></div>
+    </div>
+    <div class="meta">
+      <span class="pill" id="net">Offline-ready</span>
+      <span id="timer">00:00</span>
+      <span class="pill" id="score">Score: 0</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- Home view with introduction and scenario selection -->
+    <div id="homeView">
+      <div class="card" style="margin-top:12px;">
+        <h2>Welcome to EMR Readiness Training</h2>
+        <p>Prepare for your first day in any electronic medical record system. Choose a scenario below to practice universal workflows and safety patterns.</p>
+      </div>
+      <div class="card">
+        <h3>Select a Scenario</h3>
+        <div id="scenarioList" class="scenarioList"></div>
+      </div>
+      <div class="card">
+        <h3>Need Guidance?</h3>
+        <p>Review the tutorial to learn how to navigate the training interface.</p>
+        <button id="viewTutorial" class="primary">View Tutorial</button>
+      </div>
+    </div>
+
+    <!-- Tutorial view explaining how to use the trainer -->
+    <div id="tutorialView" class="hidden">
+      <div class="card" style="margin-top:12px;">
+        <h2>Tutorial</h2>
+        <p>This brief guide explains how to use the EMR trainer effectively.</p>
+        <ul>
+          <li>From the home screen, pick a training scenario that matches your practice setting.</li>
+          <li>Use the Chart, Orders, Note, Inbox and Discharge tabs to navigate through the workflow just like in a real EMR.</li>
+          <li>Follow the mission instructions on the left. When you think you've completed the step, press <strong>Validate Step</strong> to check your work.</li>
+          <li>Your score and timer show how efficiently and safely you complete the tasks. Penalties apply for missing requirements or unsafe sequences.</li>
+          <li>After all steps are validated, view your score, export results or print a completion certificate.</li>
+        </ul>
+        <button id="backHome" class="primary">Back to Menu</button>
+      </div>
+    </div>
+
+    <!-- Trainer view (mission + EMR) -->
+    <div id="trainerView" class="hidden layout">
+      <aside class="missions">
+        <div class="missionHeader">
+          <h3>Mission</h3>
+          <span class="badge" id="stepBadge">Step 1</span>
+        </div>
+        <div id="missionText" class="missionText"></div>
+        <div class="hint" id="hint"></div>
+
+        <div class="checks">
+          <div class="checksTitle">Requirements</div>
+          <ul id="reqList"></ul>
+        </div>
+
+        <div class="coach" id="coach"></div>
+      </aside>
+
+      <section class="emr">
+        <nav class="tabs">
+          <button data-tab="chart" class="active">Chart</button>
+          <button data-tab="orders">Orders</button>
+          <button data-tab="note">Note</button>
+          <button data-tab="inbox">Inbox</button>
+          <button data-tab="discharge">Discharge</button>
+        </nav>
+
+        <div class="panel">
+          <div id="chart" class="tab active"></div>
+          <div id="orders" class="tab"></div>
+          <div id="note" class="tab"></div>
+          <div id="inbox" class="tab"></div>
+          <div id="discharge" class="tab"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="footer" class="footer hidden">
+    <div class="leftFooter">
+      <button id="installBtn" class="ghost hidden">Install</button>
+      <button id="exportBtn" class="ghost">Export Results</button>
+    </div>
+    <div class="rightFooter">
+      <button id="actionBtn" class="primary">Validate Step</button>
+      <button id="resetBtn" class="ghost">Reset</button>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Results modal -->
+  <div id="modal" class="modal hidden">
+    <div class="modalCard">
+      <div class="modalHead">
+        <div class="modalTitle">Run Complete</div>
+        <button id="closeModal" class="ghost">Close</button>
+      </div>
+      <div id="resultsBody"></div>
+      <div class="modalActions">
+        <button id="printCertBtn" class="primary">Print Certificate</button>
+        <button id="retryBtn" class="ghost">Retry</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

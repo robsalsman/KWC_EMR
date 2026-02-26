@@ -1,0 +1,278 @@
+{
+  "scenarios": [
+    {
+      "id": "inpatient_admit_discharge",
+      "title": "Inpatient Admission & Discharge",
+      "description": "Admit a patient with community‑acquired pneumonia, stabilize them, and prepare for discharge.",
+      "estimatedMinutes": 12,
+      "patient": {
+        "name": "Alex Morgan",
+        "mrn": "SYN-220931",
+        "age": 67,
+        "sex": "F",
+        "problems": ["Community-acquired pneumonia", "Hypertension"],
+        "allergies": ["Penicillin"],
+        "vitals": {"bp":"146/88","hr":"96","rr":"22","temp":"101.2F","spo2":"92% RA"},
+        "homeMeds": [
+          {"name":"Lisinopril 10 mg PO daily","status":"Unknown"},
+          {"name":"Hydrochlorothiazide 25 mg PO daily","status":"Unknown"}
+        ],
+        "inbox": [
+          {"subject":"ED sign-out","text":"Admit for CAP. Hypoxic. Start empiric antibiotics after cultures. Wean O2 as tolerated."}
+        ],
+        "course": {
+          "day2": "Afebrile, SpO2 95% on room air, tolerating PO, improving cough."
+        }
+      },
+      "missions": [
+        {
+          "id": "review",
+          "title": "Initial Review",
+          "prompt": "Review vitals and mark severity drivers (fever, hypoxia, tachypnea).",
+          "hint": "You’re not diagnosing—just recognizing acuity signals.",
+          "requires": [
+            {"kind":"flag","value":"FEVER"},
+            {"kind":"flag","value":"HYPOXIA"},
+            {"kind":"flag","value":"TACHYPNEA"}
+          ],
+          "score": 15
+        },
+        {
+          "id": "medrec",
+          "title": "Medication Reconciliation",
+          "prompt": "Reconcile home medications. Mark both antihypertensives as Taking.",
+          "hint": "A clean med list prevents downstream errors.",
+          "requires": [
+            {"kind":"med","value":"Lisinopril 10 mg PO daily:Taking"},
+            {"kind":"med","value":"Hydrochlorothiazide 25 mg PO daily:Taking"}
+          ],
+          "score": 20
+        },
+        {
+          "id": "orders",
+          "title": "Order Entry",
+          "prompt": "Place admit orders in safe sequence: blood cultures → antibiotics → oxygen → chest X‑ray.",
+          "hint": "Cultures should precede antibiotics when feasible.",
+          "requires": [
+            {"kind":"order","value":"Blood cultures"},
+            {"kind":"order","value":"Antibiotics"},
+            {"kind":"order","value":"Oxygen"},
+            {"kind":"order","value":"CXR"}
+          ],
+          "sequenceRule": {"before":"Blood cultures","after":"Antibiotics"},
+          "score": 25
+        },
+        {
+          "id": "note",
+          "title": "Admission Documentation",
+          "prompt": "Write a concise admission H&P with assessment and plan: CAP, oxygen, antibiotics, cultures, disposition, and hypertension plan.",
+          "hint": "Short, audit‑proof, problem‑oriented notes win.",
+          "requires": [
+            {"kind":"noteContains","value":"CAP"},
+            {"kind":"noteContains","value":"oxygen"},
+            {"kind":"noteContains","value":"antibiotic"},
+            {"kind":"noteContains","value":"culture"},
+            {"kind":"noteContains","value":"hypertension"}
+          ],
+          "score": 20
+        },
+        {
+          "id": "inbox",
+          "title": "Communication",
+          "prompt": "Acknowledge the ED sign‑out and confirm you’re executing the plan.",
+          "hint": "Closed‑loop communication builds trust.",
+          "requires": [
+            {"kind":"inboxAck","value":"ED sign-out"}
+          ],
+          "score": 10
+        },
+        {
+          "id": "discharge",
+          "title": "Discharge Planning",
+          "prompt": "Prepare discharge: oral antibiotics, follow‑up, return precautions, and updated med list.",
+          "hint": "You’re packaging continuity, not writing a novel.",
+          "requires": [
+            {"kind":"dischargeContains","value":"antibiotic"},
+            {"kind":"dischargeContains","value":"follow"},
+            {"kind":"dischargeContains","value":"return"},
+            {"kind":"dischargeContains","value":"med"}
+          ],
+          "score": 20
+        }
+      ]
+    },
+    {
+      "id": "ed_chest_pain",
+      "title": "ED Evaluation: Chest Pain",
+      "description": "Evaluate and manage a patient presenting to the emergency department with acute chest pain.",
+      "estimatedMinutes": 10,
+      "patient": {
+        "name": "Jamie Lee",
+        "mrn": "SYN-774512",
+        "age": 55,
+        "sex": "M",
+        "problems": ["Chest pain", "Hyperlipidemia"],
+        "allergies": ["None"],
+        "vitals": {"bp":"134/78","hr":"88","rr":"18","temp":"98.7F","spo2":"97% RA"},
+        "homeMeds": [
+          {"name":"Atorvastatin 40 mg PO nightly","status":"Unknown"}
+        ],
+        "inbox": [
+          {"subject":"Nursing note","text":"Patient arrived complaining of squeezing chest pain radiating to left arm. Vitals stable. Placed on monitor."}
+        ],
+        "course": {}
+      },
+      "missions": [
+        {
+          "id": "review",
+          "title": "Initial Review",
+          "prompt": "Review vitals and identify red flags (chest pain description, risk factors).",
+          "hint": "Look for radiation to arm, pressure quality, risk factors.",
+          "requires": [
+            {"kind":"flag","value":"CHESTPAIN"}
+          ],
+          "score": 10
+        },
+        {
+          "id": "orders",
+          "title": "Order Diagnostics",
+          "prompt": "Order ECG and cardiac biomarkers (troponin). Provide oxygen if needed.",
+          "hint": "ECG first, then labs.",
+          "requires": [
+            {"kind":"order","value":"ECG"},
+            {"kind":"order","value":"Troponin"},
+            {"kind":"order","value":"Oxygen"}
+          ],
+          "sequenceRule": {"before":"ECG","after":"Troponin"},
+          "score": 25
+        },
+        {
+          "id": "note",
+          "title": "Documentation",
+          "prompt": "Document an ED note with history, exam, ECG interpretation, differential, and plan (MONA therapy, admit vs discharge).",
+          "hint": "Include risk stratification and next steps.",
+          "requires": [
+            {"kind":"noteContains","value":"ECG"},
+            {"kind":"noteContains","value":"troponin"},
+            {"kind":"noteContains","value":"differential"},
+            {"kind":"noteContains","value":"plan"}
+          ],
+          "score": 25
+        },
+        {
+          "id": "inbox",
+          "title": "Communication",
+          "prompt": "Respond to the nursing note acknowledging chest pain and communicate orders.",
+          "hint": "Acknowledge and clarify orders.",
+          "requires": [
+            {"kind":"inboxAck","value":"Nursing note"}
+          ],
+          "score": 10
+        },
+        {
+          "id": "disposition",
+          "title": "Disposition",
+          "prompt": "Decide on disposition: admit to telemetry, treat and discharge, or consult cardiology. Document your rationale.",
+          "hint": "High-risk features require admission.",
+          "requires": [
+            {"kind":"dischargeContains","value":"admit"}
+          ],
+          "score": 20
+        }
+      ]
+    },
+    {
+      "id": "clinic_diabetes_followup",
+      "title": "Clinic Visit: Diabetes Follow‑up",
+      "description": "Conduct a routine follow‑up visit for a patient with type 2 diabetes and hypertension.",
+      "estimatedMinutes": 8,
+      "patient": {
+        "name": "Maria Gonzalez",
+        "mrn": "SYN-991843",
+        "age": 60,
+        "sex": "F",
+        "problems": ["Type 2 Diabetes", "Hypertension"],
+        "allergies": ["Sulfa"],
+        "vitals": {"bp":"150/90","hr":"80","rr":"16","temp":"98.2F","spo2":"98% RA"},
+        "homeMeds": [
+          {"name":"Metformin 500 mg PO BID","status":"Unknown"},
+          {"name":"Insulin glargine 20 units SC nightly","status":"Unknown"}
+        ],
+        "inbox": [
+          {"subject":"Patient question","text":"Should I adjust my insulin dose with my recent high sugars?"}
+        ],
+        "course": {}
+      },
+      "missions": [
+        {
+          "id": "review",
+          "title": "Chart Review",
+          "prompt": "Review recent blood glucose readings and A1C. Identify if diabetes is well‑controlled or uncontrolled.",
+          "hint": "Look for A1C > 7% and fasting BG spikes.",
+          "requires": [
+            {"kind":"flag","value":"HYPERGLYCEMIA"},
+            {"kind":"flag","value":"A1C_HIGH"}
+          ],
+          "score": 10
+        },
+        {
+          "id": "medrec",
+          "title": "Medication Reconciliation",
+          "prompt": "Reconcile diabetes medications. Mark metformin and insulin as Taking.",
+          "hint": "Ensure doses are correct.",
+          "requires": [
+            {"kind":"med","value":"Metformin 500 mg PO BID:Taking"},
+            {"kind":"med","value":"Insulin glargine 20 units SC nightly:Taking"}
+          ],
+          "score": 20
+        },
+        {
+          "id": "orders",
+          "title": "Order Labs",
+          "prompt": "Order labs: Hemoglobin A1C and fasting glucose. Avoid duplicate orders.",
+          "hint": "Keep an eye on existing labs.",
+          "requires": [
+            {"kind":"order","value":"A1C"},
+            {"kind":"order","value":"Fasting glucose"}
+          ],
+          "score": 20
+        },
+        {
+          "id": "note",
+          "title": "Visit Note",
+          "prompt": "Document a clinic visit note with assessment and plan for diabetes and hypertension, including medication adjustments and lifestyle counseling.",
+          "hint": "Include A/P for both conditions.",
+          "requires": [
+            {"kind":"noteContains","value":"diabetes"},
+            {"kind":"noteContains","value":"hypertension"},
+            {"kind":"noteContains","value":"A1C"},
+            {"kind":"noteContains","value":"plan"}
+          ],
+          "score": 25
+        },
+        {
+          "id": "inbox",
+          "title": "Patient Communication",
+          "prompt": "Respond to the patient's question about adjusting insulin dose and provide guidance.",
+          "hint": "Acknowledge the question and recommend discussing dosing changes during the visit.",
+          "requires": [
+            {"kind":"inboxAck","value":"Patient question"}
+          ],
+          "score": 10
+        },
+        {
+          "id": "followup",
+          "title": "Plan Follow‑up",
+          "prompt": "Arrange follow‑up appointment in 3 months and document patient instructions (diet, exercise, SMBG).",
+          "hint": "Provide clear instructions and timeframe.",
+          "requires": [
+            {"kind":"dischargeContains","value":"follow"},
+            {"kind":"dischargeContains","value":"diet"},
+            {"kind":"dischargeContains","value":"exercise"}
+          ],
+          "score": 15
+        }
+      ]
+    }
+  ]
+}
